@@ -257,7 +257,7 @@
       .m-cell .nm { font-size: 13px; font-weight: 700; }
       .m-cell.selected { box-shadow: inset 0 0 0 3px var(--accent); }
 
-      /* ---------- fill-in game (random period row) ---------- */
+      /* ---------- fill-in game (random group column) ---------- */
       .fill-controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; margin-bottom: 14px; }
       .fill-controls .setup-group h2 { margin-bottom: 8px; }
       .seg.compact button { padding: 8px 13px; min-height: 42px; font-size: 15px; }
@@ -274,7 +274,7 @@
         color: var(--muted); line-height: 1; overflow: hidden; padding: 0 1px;
       }
       .bcell .bz { font-family: "IBM Plex Mono", monospace; font-size: clamp(8px, .85vw, 11px); font-weight: 500; opacity: .8; }
-      .bcell.in-period { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+      .bcell.in-group { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
       .bcell.filled { border-style: solid; border-color: transparent; color: #1c2733; }
       .bcell.filled .bz { position: absolute; top: 2px; left: 4px; font-size: 9px; font-weight: 700; }
       .bcell .bsym { font-weight: 900; font-size: clamp(10px, 1.35vw, 16px); }
@@ -286,9 +286,25 @@
       @media (max-width: 760px) and (orientation: portrait) {
         .rotate-hint { display: block; margin: 0 2px 12px; color: var(--muted); font-size: 14px; }
       }
-      .fill-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
-      .fill-card { border: 1.5px solid var(--line); background: var(--panel); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); }
-      .fill-card.hint-card { color: #1c2733; border-color: transparent; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+      .blank-periodic .group-num { padding: 3px 0; border-radius: 6px; }
+      .blank-periodic .group-num.active { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .fill-row { display: flex; flex-direction: column; gap: 10px; max-width: 880px; }
+      .fill-card { border: 1.5px solid var(--line); background: var(--panel); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow);
+        display: grid; grid-template-columns: 150px 1fr 1fr; gap: 6px 18px; align-items: center; }
+      .fill-card.hint-card { color: #1c2733; border-color: transparent; }
+      .fill-card .fc-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .fill-card .fc-field { min-width: 0; }
+      .fill-card .fc-field label { margin-top: 0; }
+      .fill-card .fc-field input { min-width: 0; }
+      #seg-fill-group button { padding: 8px 11px; }
+      .fill-card .fc-note { grid-column: 1 / -1; }
+      .fill-card .fc-note:empty { display: none; }
+      .fill-card .fc-hint-names { grid-column: 2 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+      @media (max-width: 560px) {
+        .fill-card { grid-template-columns: 84px 1fr 1fr; padding: 10px 12px; gap: 6px 10px; }
+        .fill-card .fc-sym { font-size: 22px; }
+        .fill-card .fc-zh { font-size: 22px; }
+      }
       .fill-card .fc-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
       .fill-card .fc-z { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 700; color: var(--muted); }
       .fill-card.hint-card .fc-z { color: rgba(28,39,51,.65); }
@@ -317,7 +333,7 @@
     <main class="wrap">
       <div class="topbar">
         <div class="tabs" role="tablist" aria-label="模式切換">
-          <button id="tab-fill" role="tab" aria-selected="true">隨機一排填空</button>
+          <button id="tab-fill" role="tab" aria-selected="true">隨機一族填空</button>
           <button id="tab-quiz" role="tab" aria-selected="false">測驗挑戰</button>
           <button id="tab-table" role="tab" aria-selected="false">完整週期表</button>
         </div>
@@ -329,24 +345,35 @@
       <section id="view-fill">
         <div class="intro">
           <div>
-            <h1>隨機一排，填滿它</h1>
-            <p>上方是一張空白週期表，系統隨機挑出一個週期（橫排），其中幾個元素已經提示給你，其餘空格請填入中文名稱與英文名稱。</p>
+            <h1>隨機一族，填滿它</h1>
+            <p>上方是一張空白週期表，系統隨機挑出一個族（垂直一行），其中幾個元素已經提示給你，其餘空格請由上而下填入中文名稱與英文名稱。</p>
           </div>
         </div>
         <p class="rotate-hint">小提示：把手機橫過來（橫式畫面）看週期表會清楚很多。</p>
 
         <div class="fill-controls">
           <div class="setup-group">
-            <h2>挑哪一排</h2>
-            <div class="seg compact" id="seg-fill-period">
+            <h2>挑哪一族（垂直一行）</h2>
+            <div class="seg compact" id="seg-fill-group">
               <button data-val="random" aria-pressed="true">隨機</button>
-              <button data-val="1" aria-pressed="false">第 1 週期</button>
-              <button data-val="2" aria-pressed="false">第 2 週期</button>
-              <button data-val="3" aria-pressed="false">第 3 週期</button>
-              <button data-val="4" aria-pressed="false">第 4 週期</button>
-              <button data-val="5" aria-pressed="false">第 5 週期</button>
-              <button data-val="6" aria-pressed="false">第 6 週期</button>
-              <button data-val="7" aria-pressed="false">第 7 週期</button>
+              <button data-val="1" aria-pressed="false" title="鹼金屬">第1族</button>
+              <button data-val="2" aria-pressed="false" title="鹼土金屬">第2族</button>
+              <button data-val="3" aria-pressed="false">第3族</button>
+              <button data-val="4" aria-pressed="false">第4族</button>
+              <button data-val="5" aria-pressed="false">第5族</button>
+              <button data-val="6" aria-pressed="false">第6族</button>
+              <button data-val="7" aria-pressed="false">第7族</button>
+              <button data-val="8" aria-pressed="false">第8族</button>
+              <button data-val="9" aria-pressed="false">第9族</button>
+              <button data-val="10" aria-pressed="false">第10族</button>
+              <button data-val="11" aria-pressed="false">第11族</button>
+              <button data-val="12" aria-pressed="false">第12族</button>
+              <button data-val="13" aria-pressed="false">第13族</button>
+              <button data-val="14" aria-pressed="false">第14族</button>
+              <button data-val="15" aria-pressed="false">第15族</button>
+              <button data-val="16" aria-pressed="false">第16族</button>
+              <button data-val="17" aria-pressed="false" title="鹵素">第17族</button>
+              <button data-val="18" aria-pressed="false" title="稀有氣體">第18族</button>
             </div>
           </div>
           <div class="setup-group">
@@ -358,7 +385,7 @@
             </div>
           </div>
           <div class="spacer"></div>
-          <button class="btn-primary" id="btn-fill-new">隨機挑一排</button>
+          <button class="btn-primary" id="btn-fill-new">隨機挑一族</button>
         </div>
 
         <p class="fill-status" id="fill-status"></p>
@@ -372,7 +399,7 @@
           <button class="btn-primary" id="btn-fill-check">檢查答案</button>
           <button class="btn-ghost" id="btn-fill-clear">清空重填</button>
           <button class="btn-ghost" id="btn-fill-reveal">看答案</button>
-          <button class="btn-ghost" id="btn-fill-next">再換一排</button>
+          <button class="btn-ghost" id="btn-fill-next">再換一族</button>
         </div>
         <p class="fill-result" id="fill-result" aria-live="polite"></p>
       </section>
@@ -883,36 +910,54 @@
       });
 
 
-      /* ---------------- fill game: random period row ---------------- */
-      var fillSettings = { period: "random", level: "normal" };
+      /* ---------------- fill game: random group column ---------------- */
+      var fillSettings = { group: "random", level: "normal" };
       var fillState = null;
       var blankCellByZ = {};
+      var groupNumCells = [];
+      var placeholderCells = [];
+      var GROUP_NAMES = { 1: "鹼金屬（氫除外）", 2: "鹼土金屬", 17: "鹵素", 18: "稀有氣體" };
+      /* 第 3 族含鑭（57）與錒（89），在表中正好落在第 3 行下方 */
+      function groupMembers(g) {
+        return ELEMENTS.filter(function (el) {
+          return el.group === g || (g === 3 && (el.z === 57 || el.z === 89));
+        });
+      }
       var EN_ALT = { 13: ["aluminum"], 16: ["sulphur"], 55: ["cesium"] };
       var ZH_ALT = { 14: ["硅"] };
 
       function buildBlankTable() {
         var box = $("blank-periodic");
+        for (var g = 1; g <= 18; g++) {
+          var gn = document.createElement("div");
+          gn.className = "group-num";
+          gn.style.gridRow = "1"; gn.style.gridColumn = String(g);
+          gn.textContent = g;
+          box.appendChild(gn);
+          groupNumCells.push(gn);
+        }
         ELEMENTS.forEach(function (el) {
           var c = document.createElement("div");
           c.className = "bcell";
-          c.style.gridRow = String(el.row - 1);
+          c.style.gridRow = String(el.row);
           c.style.gridColumn = String(el.col);
           c.innerHTML = '<span class="bz">' + el.z + "</span>";
           box.appendChild(c);
           blankCellByZ[el.z] = c;
         });
-        [[6, "57–71"], [7, "89–103"]].forEach(function (ph) {
+        [[7, "57–71"], [8, "89–103"]].forEach(function (ph) {
           var c = document.createElement("div");
           c.className = "bcell placeholder";
           c.style.gridRow = String(ph[0]); c.style.gridColumn = "3";
           c.textContent = ph[1];
           box.appendChild(c);
+          placeholderCells.push(c);
         });
         var spacer = document.createElement("div");
         spacer.className = "f-spacer";
-        spacer.style.gridRow = "8"; spacer.style.gridColumn = "1 / -1";
+        spacer.style.gridRow = "9"; spacer.style.gridColumn = "1 / -1";
         box.appendChild(spacer);
-        [["鑭系", 9], ["錒系", 10]].forEach(function (lb) {
+        [["鑭系", 10], ["錒系", 11]].forEach(function (lb) {
           var d = document.createElement("div");
           d.className = "f-label";
           d.style.gridRow = String(lb[1]); d.style.gridColumn = "1 / 3";
@@ -939,8 +984,14 @@
       function renderBlankTable() {
         ELEMENTS.forEach(function (el) {
           var c = blankCellByZ[el.z];
-          c.classList.toggle("in-period", el.period === fillState.period);
+          c.classList.toggle("in-group", !!fillState.memberZ[el.z]);
           paintBlankCell(el, fillState.hintZ[el.z] ? "filled" : "blank");
+        });
+        groupNumCells.forEach(function (gn, i) {
+          gn.classList.toggle("active", i + 1 === fillState.group);
+        });
+        placeholderCells.forEach(function (c) {
+          c.classList.toggle("in-group", fillState.group === 3);
         });
       }
 
@@ -948,13 +999,16 @@
         var inputs = $("fill-row").querySelectorAll("input");
         var done = 0;
         Array.prototype.forEach.call(inputs, function (i) { if (i.value.trim()) done++; });
+        var hasSuperheavy = fillState.els.some(function (el) { return el.z >= 104; });
         $("fill-status").innerHTML =
-          "這一排是 <b>第 " + fillState.period + " 週期</b>，共 <span class=\"mono\">" + fillState.els.length +
+          "這一族是 <b>第 " + fillState.group + " 族</b>" +
+          (GROUP_NAMES[fillState.group] ? "（" + GROUP_NAMES[fillState.group] + "）" : "") +
+          "，由上而下共 <span class=\"mono\">" + fillState.els.length +
           "</span> 個元素 · 已提示 <span class=\"mono\">" + fillState.hintCount +
           "</span> 個 · 待填 <span class=\"mono\">" + (fillState.els.length - fillState.hintCount) +
           "</span> 個 · 已填 <span class=\"mono\">" + done + " / " + inputs.length + "</span> 格" +
           (fillSettings.level === "hard" ? " · 困難模式：空格只給原子序" : "") +
-          (fillState.period === 7 ? " · 超重元素（104 號起）中文名可留空不扣分" : "");
+          (hasSuperheavy ? " · 超重元素（104 號起）中文名可留空不扣分" : "");
       }
 
       function renderFillRow() {
@@ -967,20 +1021,20 @@
             card.className = "fill-card hint-card";
             card.style.background = CATS[el.cat].color;
             card.innerHTML =
-              '<div class="fc-top"><span class="fc-z">' + el.z + '</span><span class="fc-tag">提示</span></div>' +
-              '<div class="fc-sym">' + el.symbol + "</div>" +
-              '<div class="fc-zh">' + el.name + "</div>" +
-              '<div class="fc-en">' + el.english + "</div>";
+              '<div class="fc-head"><span class="fc-z">第 ' + el.period + " 週期 · 原子序 " + el.z + '</span>' +
+              '<span class="fc-sym">' + el.symbol + "</span></div>" +
+              '<div class="fc-hint-names"><span class="fc-zh">' + el.name + '</span>' +
+              '<span class="fc-en">' + el.english + '</span><span class="fc-tag">提示</span></div>';
           } else {
             card.className = "fill-card";
             card.dataset.z = el.z;
             card.innerHTML =
-              '<div class="fc-top"><span class="fc-z">原子序 ' + el.z + '</span>' +
+              '<div class="fc-head"><span class="fc-z">第 ' + el.period + " 週期 · 原子序 " + el.z + '</span>' +
               '<span class="fc-sym" data-sym>' + (hideSymbol ? "?" : el.symbol) + "</span></div>" +
-              '<label for="fill-zh-' + el.z + '">中文名稱</label>' +
-              '<input class="zh" id="fill-zh-' + el.z + '" data-kind="zh" type="text" autocomplete="off" placeholder="例：鐵">' +
-              '<label for="fill-en-' + el.z + '">英文名稱 English</label>' +
-              '<input id="fill-en-' + el.z + '" data-kind="en" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例：Iron">' +
+              '<div class="fc-field"><label for="fill-zh-' + el.z + '">中文名稱</label>' +
+              '<input class="zh" id="fill-zh-' + el.z + '" data-kind="zh" type="text" autocomplete="off" placeholder="例：鐵"></div>' +
+              '<div class="fc-field"><label for="fill-en-' + el.z + '">英文名稱 English</label>' +
+              '<input id="fill-en-' + el.z + '" data-kind="en" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例：Iron"></div>' +
               '<div class="fc-note" data-note></div>';
           }
           row.appendChild(card);
@@ -1003,21 +1057,24 @@
       }
 
       function newFillRound(scroll) {
-        var period;
-        if (fillSettings.period === "random") {
-          var choices = [1, 2, 3, 4, 5, 6, 7].filter(function (p) {
-            return !fillState || p !== fillState.period;
-          });
-          period = choices[Math.floor(Math.random() * choices.length)];
+        var group;
+        if (fillSettings.group === "random") {
+          var choices = [];
+          for (var g = 1; g <= 18; g++) {
+            if (!fillState || g !== fillState.group) choices.push(g);
+          }
+          group = choices[Math.floor(Math.random() * choices.length)];
         } else {
-          period = parseInt(fillSettings.period, 10);
+          group = parseInt(fillSettings.group, 10);
         }
-        var els = ELEMENTS.filter(function (el) { return el.period === period; });
+        var els = groupMembers(group);
         var ratio = fillSettings.level === "easy" ? 0.45 : fillSettings.level === "hard" ? 0.18 : 0.33;
         var hintCount = Math.max(1, Math.min(els.length - 1, Math.round(els.length * ratio)));
         var hintZ = {};
         shuffle(els).slice(0, hintCount).forEach(function (el) { hintZ[el.z] = true; });
-        fillState = { period: period, els: els, hintZ: hintZ, hintCount: hintCount, revealed: false };
+        var memberZ = {};
+        els.forEach(function (el) { memberZ[el.z] = true; });
+        fillState = { group: group, els: els, memberZ: memberZ, hintZ: hintZ, hintCount: hintCount, revealed: false };
         $("fill-result").textContent = "";
         renderBlankTable();
         renderFillRow();
@@ -1067,7 +1124,7 @@
         });
         var pct = total ? Math.round(score / total * 100) : 100;
         var msg;
-        if (score === total) msg = "全對！第 " + fillState.period + " 週期整排填滿了，上方的週期表也補齊了這一排。換一排繼續挑戰吧。";
+        if (score === total) msg = "全對！第 " + fillState.group + " 族整行填滿了，上方的週期表也補齊了這一族。換一族繼續挑戰吧。";
         else if (pct >= 70) msg = "很接近了！紅框的是還沒答對的，正確答案寫在卡片下方，改好再按一次「檢查答案」。";
         else msg = "先看卡片下方的正確答案，記一下再修正重填，或按「清空重填」憑記憶再試一次。";
         $("fill-result").textContent =
@@ -1114,7 +1171,7 @@
           card.querySelector("[data-sym]").textContent = el.symbol;
           paintBlankCell(el, "filled");
         });
-        $("fill-result").textContent = "答案都填上了，上方週期表的這一排也補齊了。按「清空重填」可以憑記憶再練一次，或「再換一排」。";
+        $("fill-result").textContent = "答案都填上了，上方週期表的這一族也補齊了。按「清空重填」可以憑記憶再練一次，或「再換一族」。";
         fillStatusText();
       }
 
@@ -1130,7 +1187,7 @@
           newFillRound(false);
         });
       }
-      bindFillSeg("seg-fill-period", "period");
+      bindFillSeg("seg-fill-group", "group");
       bindFillSeg("seg-fill-level", "level");
       $("btn-fill-new").addEventListener("click", function () { newFillRound(false); });
       $("btn-fill-next").addEventListener("click", function () { newFillRound(true); });
